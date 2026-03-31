@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Workout Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --border: #2a2a2a;
+    --text: #f0ede8;
+    --muted: #888;
+    --mon: #e84545;
+    --tue: #4a90d9;
+    --wed: #5cb85c;
+    --thu: #e8843a;
+    --fri: #9b59b6;
+    --sat: #f0c040;
+    --core: #a78bfa;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 200px;
+    background: radial-gradient(ellipse, rgba(232,69,69,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 8vw, 80px);
+    letter-spacing: 4px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .day-nav {
+    display: flex;
+    gap: 8px;
+    padding: 20px 24px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .day-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 40px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .day-btn:hover { color: var(--text); border-color: #444; }
+  .day-btn.active { color: #0d0d0d; font-weight: 700; }
+  .day-btn[data-day="mon"].active { background: var(--mon); border-color: var(--mon); }
+  .day-btn[data-day="tue"].active { background: var(--tue); border-color: var(--tue); }
+  .day-btn[data-day="wed"].active { background: var(--wed); border-color: var(--wed); }
+  .day-btn[data-day="thu"].active { background: var(--thu); border-color: var(--thu); }
+  .day-btn[data-day="fri"].active { background: var(--fri); border-color: var(--fri); color: #fff; }
+  .day-btn[data-day="sat"].active { background: var(--sat); border-color: var(--sat); }
+
+  .sat-optional {
+    font-size: 10px;
+    background: rgba(240,192,64,0.15);
+    color: var(--sat);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 16px 0;
+  }
+
+  .day-panel { display: none; }
+  .day-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .day-header {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    line-height: 1;
+  }
+
+  .day-focus {
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding-bottom: 6px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .exercises-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .ex-card:hover { transform: translateY(-2px); }
+
+  .ex-img-wrap {
+    position: relative;
+    height: 160px;
+    background: #111;
+    overflow: hidden;
+  }
+
+  .ex-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .ex-card:hover .ex-img-wrap img { opacity: 1; transform: scale(1.04); }
+
+  .ex-img-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    background: #111;
+  }
+
+  .ex-body { padding: 12px 14px; }
+
+  .ex-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .ex-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .pill-sets { background: #222; color: var(--muted); }
+  .pill-muscle { background: #222; color: var(--muted); }
+  .pill-core { background: rgba(167,139,250,0.15); color: var(--core); }
+
+  .core-section .ex-card { border-color: rgba(167,139,250,0.2); }
+  .core-section .ex-card:hover { border-color: rgba(167,139,250,0.5); }
+
+  .sat-note {
+    background: rgba(240,192,64,0.08);
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #c9a62d;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tip-box {
+    background: var(--surface);
+    border-left: 3px solid;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .tip-box strong { color: var(--text); }
+
+  @media (max-width: 480px) {
+    .exercises-grid { grid-template-columns: 1fr 1fr; }
+    .ex-img-wrap { height: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>My Workout Plan</h1>
+  <p>5-Day Split · Core Every Session · Saturday Optional</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">5</div><div class="stat-label">Training days</div></div>
+  <div class="stat"><div class="stat-num">30</div><div class="stat-label">Exercises</div></div>
+  <div class="stat"><div class="stat-num">10</div><div class="stat-label">Core moves</div></div>
+  <div class="stat"><div class="stat-num">1</div><div class="stat-label">Optional day</div></div>
+</div>
+
+<div class="day-nav">
+  <button class="day-btn active" data-day="mon" onclick="showDay('mon')">Mon — Chest</button>
+  <button class="day-btn" data-day="tue" onclick="showDay('tue')">Tue — Back</button>
+  <button class="day-btn" data-day="wed" onclick="showDay('wed')">Wed — Legs</button>
+  <button class="day-btn" data-day="thu" onclick="showDay('thu')">Thu — Shoulders</button>
+  <button class="day-btn" data-day="fri" onclick="showDay('fri')">Fri — Back II</button>
+  <button class="day-btn" data-day="sat" onclick="showDay('sat')">Sat <span class="sat-optional">OPTIONAL</span></button>
+</div>
+
+<div class="content">
+
+<!-- MONDAY -->
+<div class="day-panel active" id="panel-mon">
+  <div class="day-header">
+    <div class="day-name" style="color:var(--mon)">Monday</div>
+    <div class="day-focus">Chest + Triceps</div>
+  </div>
+  <div class="section-title">Main workout</div>
+  <div class="exercises-grid" id="mon-main"></div>
+  <div class="section-title core-section">Core finisher</div>
+  <div class="exercises-grid core-section" id="mon-core"></div>
+  <div class="tip-box" style="border-color:var(--mon)"><strong>Tip:</strong> Start with compound presses when you're freshest. Keep rest 60–90 sec on isolation moves to keep tension on the muscle.</div>
+</div>
+
+<!-- TUESDAY -->
+<div class="day-panel" id="panel-tue">
+  <div class="day-header">
+    <div class="day-name" style="color:var(--tue)">Tuesday</div>
+    <div class="day-focus">Back + Biceps</div>
+  </div>
+  <div class="section-title">Main workout</div>
+  <div class="exercises-grid" id="tue-main"></div>
+  <div class="section-title core-section">Core finisher</div>
+  <div class="exercises-grid core-section" id="tue-core"></div>
+  <div class="tip-box" style="border-color:var(--tue)"><strong>Tip:</strong> Drive your elbows down and back on rows — not your hands. This ensures back engagement over biceps.</div>
+</div>
+
+<!-- WEDNESDAY -->
+<div class="day-panel" id="panel-wed">
+  <div class="day-header">
+    <div class="day-name" style="color:var(--wed)">Wednesday</div>
+    <div class="day-focus">Legs</div>
+  </div>
+  <div class="section-title">Main workout</div>
+  <div class="exercises-grid" id="wed-main"></div>
+  <div class="section-title core-section">Core finisher</div>
+  <div class="exercises-grid core-section" id="wed-core"></div>
+  <div class="tip-box" style="border-color:var(--wed)"><strong>Tip:</strong> Brace your core during squats and lunges — this builds functional core strength on top of your dedicated core work.</div>
+</div>
+
+<!-- THURSDAY -->
+<div class="day-panel" id="panel-thu">
+  <div class="day-header">
+    <div class="day-name" style="color:var(--thu)">Thursday</div>
+    <div class="day-focus">Shoulders + Triceps</div>
+  </div>
+  <div class="section-title">Main workout</div>
+  <div class="exercises-grid" id="thu-main"></div>
+  <div class="section-title core-section">Core finisher</div>
+  <div class="exercises-grid core-section" id="thu-core"></div>
+  <div class="tip-box" style="border-color:var(--thu)"><strong>Tip:</strong> Lateral raises: lead with your elbows, not your wrists. Stop at shoulder height — going higher is traps, not delts.</div>
+</div>
+
+<!-- FRIDAY -->
+<div class="day-panel" id="panel-fri">
+  <div class="day-header">
+    <div class="day-name" style="color:var(--fri)">Friday</div>
+    <div class="day-focus">Back + Biceps (variation)</div>
+  </div>
+  <div class="section-title">Main workout</div>
+  <div class="exercises-grid" id="fri-main"></div>
+  <div class="section-title core-section">Core finisher</div>
+  <div class="exercises-grid core-section" id="fri-core"></div>
+  <div class="tip-box" style="border-color:var(--fri)"><strong>Tip:</strong> Friday variations target the same muscles but from different angles — this prevents plateaus and builds complete back thickness.</div>
+</div>
+
+<!-- SATURDAY -->
+<div class="day-panel" id="panel-sat">
+  <div class="day-header">
+    <div class="day-name" style="color:var(--sat)">Saturday</div>
+    <div class="day-focus">Full Core + Abs — Optional</div>
+  </div>
+  <div class="sat-note">⚡ This day is completely optional. Do it when you have time — skip it guilt-free when you don't. Your core is already trained Mon–Fri.</div>
+  <div class="section-title">Core blast</div>
+  <div class="exercises-grid" id="sat-main"></div>
+  <div class="tip-box" style="border-color:var(--sat)"><strong>Tip:</strong> On this day, do each exercise back-to-back as a circuit with 90 sec rest between rounds. 3 full rounds = a solid 20-min session.</div>
+</div>
+
+</div>
+
+<script>
+const imgBase = "https://via.placeholder.com";
+
+<script>
+const exercises = {
+  mon: {
+    main: [
+      { name: "Machine Chest Press", sets: "4 × 8–10", muscle: "Chest", img: "https://images.pexels.com/photos/2261485/pexels-photo-2261485.jpeg" },
+      { name: "Incline Dumbbell Press", sets: "4 × 10", muscle: "Upper Chest", img: "https://images.pexels.com/photos/841130/pexels-photo-841130.jpeg" },
+      { name: "Chest Dips", sets: "3 × 10–12", muscle: "Chest", img: "https://images.pexels.com/photos/416717/pexels-photo-416717.jpeg" },
+      { name: "Cable Fly", sets: "3 × 12–15", muscle: "Chest", img: "https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg" },
+      { name: "Tricep Pushdown", sets: "3 × 12", muscle: "Triceps", img: "https://images.pexels.com/photos/3838389/pexels-photo-3838389.jpeg" },
+      { name: "Skull Crushers", sets: "3 × 10", muscle: "Triceps", img: "https://images.pexels.com/photos/841130/pexels-photo-841130.jpeg" },
+    ],
+    core: [
+      { name: "Cable Crunch", sets: "3 × 15", muscle: "Abs", img: "https://images.pexels.com/photos/414029/pexels-photo-414029.jpeg", isCore: true },
+      { name: "Hanging Leg Raise", sets: "3 × 12", muscle: "Abs", img: "https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg", isCore: true },
+    ]
+  },
+
+  tue: {
+    main: [
+      { name: "Lat Pulldown", sets: "4 × 10", muscle: "Back", img: "https://images.pexels.com/photos/3837757/pexels-photo-3837757.jpeg" },
+      { name: "Barbell Row", sets: "4 × 8", muscle: "Back", img: "https://images.pexels.com/photos/2261477/pexels-photo-2261477.jpeg" },
+      { name: "Seated Cable Row", sets: "3 × 10", muscle: "Back", img: "https://images.pexels.com/photos/3838389/pexels-photo-3838389.jpeg" },
+      { name: "Face Pull", sets: "3 × 15", muscle: "Rear Delts", img: "https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg" },
+      { name: "Barbell Curl", sets: "3 × 10", muscle: "Biceps", img: "https://images.pexels.com/photos/2261477/pexels-photo-2261477.jpeg" },
+      { name: "Hammer Curl", sets: "3 × 12", muscle: "Biceps", img: "https://images.pexels.com/photos/841130/pexels-photo-841130.jpeg" },
+    ],
+    core: [
+      { name: "Ab Wheel", sets: "3 × 10", muscle: "Core", img: "https://images.pexels.com/photos/414029/pexels-photo-414029.jpeg", isCore: true },
+      { name: "Plank", sets: "3 × 45 sec", muscle: "Core", img: "https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg", isCore: true },
+    ]
+  },
+
+  wed: {
+    main: [
+      { name: "Squat", sets: "4 × 6–8", muscle: "Legs", img: "https://images.pexels.com/photos/2261477/pexels-photo-2261477.jpeg" },
+      { name: "Leg Press", sets: "4 × 10", muscle: "Legs", img: "https://images.pexels.com/photos/3837757/pexels-photo-3837757.jpeg" },
+      { name: "Leg Curl", sets: "3 × 12", muscle: "Hamstrings", img: "https://images.pexels.com/photos/3838389/pexels-photo-3838389.jpeg" },
+      { name: "Leg Extension", sets: "3 × 12", muscle: "Quads", img: "https://images.pexels.com/photos/2261485/pexels-photo-2261485.jpeg" },
+      { name: "Lunges", sets: "3 × 12", muscle: "Legs", img: "https://images.pexels.com/photos/841130/pexels-photo-841130.jpeg" },
+      { name: "Calf Raise", sets: "4 × 15", muscle: "Calves", img: "https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg" },
+    ],
+    core: [
+      { name: "Russian Twist", sets: "3 × 20", muscle: "Abs", img: "https://images.pexels.com/photos/414029/pexels-photo-414029.jpeg", isCore: true },
+      { name: "Dead Bug", sets: "3 × 10", muscle: "Core", img: "https://images.pexels.com/photos/3837757/pexels-photo-3837757.jpeg", isCore: true },
+    ]
+  }
+};
+
+// render
+function buildCard(ex) {
+  return `
+    <div class="ex-card">
+      <div class="ex-img-wrap">
+        <img src="${ex.img}" alt="${ex.name}" loading="lazy">
+      </div>
+      <div class="ex-body">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-meta">
+          <span class="pill pill-sets">${ex.sets}</span>
+          <span class="pill ${ex.isCore ? 'pill-core' : 'pill-muscle'}">${ex.muscle}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+Object.keys(exercises).forEach(day => {
+  const d = exercises[day];
+  if (d.main) document.getElementById(`${day}-main`).innerHTML = d.main.map(buildCard).join('');
+  if (d.core) document.getElementById(`${day}-core`).innerHTML = d.core.map(buildCard).join('');
+});
+</script>
+</body>
+</html>
